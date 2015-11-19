@@ -9,7 +9,7 @@
 
 ### Overview
 
-The master clock of the pic-spi runs at approximately 16 MHz.  This clock frequency is divided down based on a5-bit value found in b7-b3 of the second control register (address 2).  The maximum supported SPI clock frequency is hardware limited to 8 MHz.  The default SPI clock frequency is 1 MHz.
+The master clock of the pic-spi runs at approximately 16 MHz.  This clock frequency is divided down based on a 5-bit value found in b7-b3 of the second control register (address 2).  The maximum supported SPI clock frequency is hardware limited to 8 MHz.  The default SPI clock frequency is 1 MHz.
 
 SPI is a bidirectional protocol.  In other words, for every byte that is transmitted, a byte is simultaneously received.  Some devices are inherently read-only (like an ADC) but still need to have data written to them for configuration and command.  Other devices are inherently write-only (like a DAC) and may not need to be physically connected to a read line unless it is desired to receive status information from them.
 
