@@ -5,7 +5,7 @@
 * Address 0:  Reads as a status register, writes as a control register
 * Address 1:  Reads and writes as data
 * Address 2:  Reads as a status register (future), writes as a second control register
-* Address 3:  Reserved for future use
+* Address 3:  Reads and writes as slave select register (bits 3-0 only)
 
 ### Overview
 
