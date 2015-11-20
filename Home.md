@@ -5,7 +5,7 @@
 * Address 0:  Reads as a status register, writes as a control register
 * Address 1:  Reads and writes as data
 * Address 2:  Reads as a status register (future), writes as a second control register
-* Address 3:  Reads and writes as slave select register (bits 3-0 only)
+* Address 3:  Reads and writes as the slave select register (bits 3-0 only)
 
 ### Overview
 
@@ -24,19 +24,23 @@ SPI is also a master/slave protocol.  The master is the only device that is capa
 
 ### Data Transfer in Normal Mode (Fast RX bit clear):
 
-1. The CPU configures the pic-spi by writing to the config register(s) (address 0, 2).  Two bits of the first config register are used to specify which one of up to four connected slaves will be addressed by the SPI port.
-2. In polled mode, the CPU waits for the Transfer Complete flag (bit 7) in the status register to become set.  In interrupt-driven mode, an interrupt will be generated at the completion of every SPI data transfer.
-3. The CPU writes to the transmit data register at address 1.  This is always necessary, even if it is desired to only use the data that is read from the device (however, see Fast RX mode).  This write initiates the process of transferring data on the SPI bus.
-4. In polled mode, and if received data is needed, the CPU again waits for the Transfer Complete Flag (bit 7) of the status register to become set before reading from the Receive Data Register at address 1.  In interrupt-driven mode, an interrupt will be generated at the completion of every SPI data transfer at which point the Receive Data Register at address 1 should be read.
-5. We loop back to step 3 until the transfer is completed.
+1. The CPU configures the pic-spi by writing to the config register(s) (address 0, 2).
+2. The CPU selects the slave(s) it wishes to communicate with by writing to the slave select register (address 3).  If more than one slave is selected, it is important that they be write-only devices to avoid contention on the MISO line.
+3. In polled mode, the CPU waits for the Transfer Complete flag (bit 7) in the status register to become set.  In interrupt-driven mode, an interrupt will be generated at the completion of every SPI data transfer.
+4. The CPU writes to the transmit data register at address 1.  This is always necessary, even if it is desired to only use the data that is read from the device (however, see Fast RX mode).  This write initiates the process of transferring data on the SPI bus.
+5. In polled mode, and if received data is needed, the CPU again waits for the Transfer Complete Flag (bit 7) of the status register to become set before reading from the Receive Data Register at address 1.  In interrupt-driven mode, an interrupt will be generated at the completion of every SPI data transfer at which point the Receive Data Register at address 1 should be read.
+6. We loop back to step 3 until the transfer is completed.
+7. The CPU deselects the slave(s) it selected in step 2 by writing a zero to the slave select register (address 3).
 
 ### Data Transfer in Fast RX Mode:
 
-1. The CPU configures the pic-spi by writing to the config register(s) (address, 0, 2).  Bit 4 of the first config register must be set for Fast RX mode to be active.  Bits 3-2 determine which one of up to four SPI devices will be addressed during the subsequent I/O.
-2. The first transfer in a sequence would typically be initiated by writing to the Transmit Data Register at address 1.
-3. In polled mode, the CPU waits for the Transfer Complete flag (bit 7) in the status register to become set.  In interrupt-driven mode, an interrupt will be generated at the completion of every SPI data transfer.
-4. The CPU reads from the Receive Data Register at address 1.  This will automatically initiate a new transfer with a dummy byte (value 0) being transmitted.
-5. We loop back to step 3 until the transfer is completed.
+1. The CPU configures the pic-spi by writing to the config register(s) (address, 0, 2).  Bit 4 of the first config register must be set for Fast RX mode to be active.
+2. The CPU selects the slave(s) it wishes to communicate with by writing to the slave select register (address 3).  If more than one slave is selected, it is important that they be write-only devices to avoid contention on the MISO line.
+3. The first transfer in a sequence would typically be initiated by writing to the Transmit Data Register at address 1.
+4. In polled mode, the CPU waits for the Transfer Complete flag (bit 7) in the status register to become set.  In interrupt-driven mode, an interrupt will be generated at the completion of every SPI data transfer.
+5. The CPU reads from the Receive Data Register at address 1.  This will automatically initiate a new transfer with a dummy byte (value 0) being transmitted.
+6. We loop back to step 4 until the transfer is completed.
+7. The CPU deselects the slave(s) it selected in step 2 by writing a zero to the slave select register (address 3).
 
 An application may switch between Normal Mode and Fast RX Mode in order to optimize throughput.  For example, when addressing an SPI memory device, the application may need to first write out a memory address to the SPI bus in normal mode, before switching to Fast RX Mode in order to read memory data back from the memory device.
 
@@ -46,7 +50,8 @@ An application may switch between Normal Mode and Fast RX Mode in order to optim
 * Bit 6:  irq enable (generate interrupts)
 * Bit 5:  reserved
 * Bit 4:  fast RX mode (master mode only)
-* Bit 3-2:  slave select (master mode only)
+* Bit 3:  tri-state MOSI
+* Bit 2:  reserved
 * Bit 1:  clock polarity (master mode only)
 * Bit 0:  clock phase (master mode only)
 
@@ -56,7 +61,8 @@ An application may switch between Normal Mode and Fast RX Mode in order to optim
 * Bit 6:  irq enable
 * Bit 5:  reserved
 * Bit 4:  fast RX mode (master mode only)
-* Bit 3-2:  slave select (master mode only)
+* Bit 3:  tri-state MOSI
+* Bit 2:  reserved
 * Bit 1:  transmit overrun error (clear on read from receive data register)
 * Bit 0:  receive overrun error (clear on read from receive data register)
 
@@ -64,8 +70,8 @@ When slave mode is supported in the future, bit 7 of the configuration register 
 
 ### Second Configuration Register (address 2, write only)
 
-* Bit 7-3:  clock prescaler
-* Bit 2-0:  reserved
+* Bits 7-3:  clock prescaler
+* Bits 2-0:  reserved
 
 ### Clock Prescaler Values (b7-b3 of Second Config Register)
 
@@ -103,3 +109,8 @@ When slave mode is supported in the future, bit 7 of the configuration register 
     11101        5333.3 kHz
     11110        8000.0 kHz
     11111        INVALID
+
+### Slave Select Register (address 3, read/write)
+
+* Bits 7-4:  reserved
+* Bits 3-0:  slave select corresponding to pins 2-5 on the PIC
