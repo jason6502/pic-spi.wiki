@@ -73,7 +73,7 @@ When slave mode is supported in the future, bit 7 of the configuration register 
 * Bits 7-3:  clock prescaler
 * Bits 2-0:  reserved
 
-### Clock Prescaler Values (b7-b3 of Config Register 2)
+### Clock Prescaler Values (b7-b3)
 
     Value        Clock Rate
     -----------------------
